@@ -72,7 +72,7 @@ tabs.forEach((tab) =>
 
 // Aparición suave al hacer scroll
 const targets = document.querySelectorAll(
-  '.feature, .steps li, .problem__item, .price-card, .price-zero > div, .dash, .audience__copy, .clients__copy, .faq details',
+  '.feature, .wa__item, .steps li, .problem__item, .price-card, .price-zero > div, .dash, .audience__copy, .clients__copy, .faq details',
 );
 targets.forEach((el) => el.classList.add('reveal'));
 const bars = document.querySelector('.bars');

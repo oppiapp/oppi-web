@@ -343,3 +343,43 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Sin JavaScript (por ejemplo, al abrir el archivo desde WhatsApp): se ven los dos paneles */
 html:not(.js) .tabs { display: none; }
 html:not(.js) .audience + .audience { margin-top: 72px; }
+
+/* ---------- oppi + WhatsApp (próximamente) ---------- */
+.soon { display: inline-block; margin-right: 8px; padding: 3px 10px; border-radius: 999px; background: var(--violet); color: #fff; letter-spacing: .06em; }
+.wa { display: grid; grid-template-columns: 1.25fr .75fr; gap: 56px; align-items: start; }
+.wa__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 32px 0; }
+.wa__item { background: #fff; border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow-card); }
+.wa__item h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.wa__item p { color: var(--text-2); font-size: .95rem; }
+.wa__connect { border-radius: 20px; padding: 24px 26px; background: #fff; box-shadow: inset 0 0 0 2px var(--lilac); margin-bottom: 28px; }
+.wa__connect-t { font-weight: 700; margin-bottom: 12px; }
+.wa__connect ol { margin: 0; padding: 0; list-style: none; counter-reset: c; display: grid; gap: 8px; }
+.wa__connect li { counter-increment: c; display: flex; gap: 12px; align-items: center; color: var(--text-2); }
+.wa__connect li::before { content: counter(c); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--lilac); color: var(--violet); font-weight: 900; font-size: .85rem; display: grid; place-items: center; }
+.wa__note { margin-top: 16px; font-size: .92rem; color: var(--text-2); }
+
+.chat { position: sticky; top: 96px; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px rgba(46, 20, 104, .16); }
+.chat__head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--deep); color: #fff; }
+.chat__name { font-weight: 700; font-size: .95rem; }
+.chat__status { font-size: .75rem; color: rgba(255, 255, 255, .7); }
+.chat__body { padding: 16px 14px 20px; background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
+.chat__day { align-self: center; font-size: .7rem; font-weight: 700; color: var(--text-2); background: #fff; padding: 3px 10px; border-radius: 999px; margin: 4px 0; }
+.msg { max-width: 84%; padding: 9px 12px 18px; border-radius: 14px; font-size: .86rem; line-height: 1.4; position: relative; box-shadow: 0 1px 1px rgba(46, 20, 104, .06); }
+.msg > span:last-child { position: absolute; right: 10px; bottom: 4px; font-size: .62rem; color: var(--text-3); }
+.msg--in { align-self: flex-start; background: #fff; border-top-left-radius: 4px; }
+.msg--out { align-self: flex-end; background: var(--lavender); border-top-right-radius: 4px; }
+.msg--card b { display: block; color: var(--ok); margin-bottom: 2px; }
+.msg__btn { display: block; margin-top: 8px; padding: 7px; border-radius: 10px; background: #fff; color: var(--violet); font-weight: 700; text-align: center; }
+.msg__btn + .msg__btn { margin-top: 6px; }
+
+@media (max-width: 1000px) {
+  .wa { grid-template-columns: 1fr; }
+  .chat { position: static; max-width: 420px; }
+}
+@media (max-width: 640px) {
+  .wa__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .tabs { display: grid; grid-template-columns: 1fr 1.5fr; border-radius: 20px; width: 100%; }
+  .tab { border-radius: 15px; padding: 11px 10px; line-height: 1.2; font-size: .92rem; }
+}

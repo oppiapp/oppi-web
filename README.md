@@ -32,21 +32,13 @@ Abrí http://localhost:4173.
 
 ## Deploy en oppiapp.com
 
-Recomendado: **Cloudflare Pages** (gratis, CDN, HTTPS automático). Vercel o Netlify sirven igual.
+Se publica con **GitHub Pages** desde la rama `main`, carpeta raíz. Cada push a `main` se publica solo en 1 o 2 minutos.
 
-1. Subí esta carpeta a un repositorio de GitHub (por ejemplo `oppi-web`).
-2. En Cloudflare → Workers & Pages → Create → Pages → conectá el repo.
-   - Framework preset: *None*
-   - Build command: *(vacío)*
-   - Build output directory: `/`
-3. En el proyecto → Custom domains → agregá `oppiapp.com` y `www.oppiapp.com`.
-4. DNS:
-   - Si el dominio ya está en Cloudflare, los registros se crean solos.
-   - Si no, en tu proveedor del dominio: `CNAME www → <proyecto>.pages.dev`, y para el dominio raíz usá un registro ALIAS/ANAME (o pasá los nameservers a Cloudflare, que es lo más simple).
+- `CNAME` tiene `oppiapp.com`: no lo borres.
+- `.nojekyll` hace que GitHub sirva los archivos tal cual.
+- Los DNS están en Cloudflare y ya apuntan a GitHub Pages (185.199.108–111.153), así que no hace falta cambiarlos.
 
-**Importante:** no toques el registro de `app.oppiapp.com`. Lo usa el backend para los links compartidos (`/n/…`, `/p/…`, `/colaborador/…`) y los archivos de apertura de la app (`.well-known`). Esta web solo ocupa `oppiapp.com` y `www`.
-
-Cada push a `main` se publica solo.
+**Importante:** no toques el registro de `app.oppiapp.com`. Lo usa el backend para los links compartidos (`/n/…`, `/p/…`, `/colaborador/…`) y los archivos de apertura de la app (`.well-known`). Esta web solo ocupa `oppiapp.com`.
 
 ## Próximo paso: panel web para negocios y profesionales
 

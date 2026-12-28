@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+  <base href="/panel/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panel de oppi para negocios y profesionales: facturado, reservas, equipo y clientes.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#311969">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="oppi Panel">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>oppi · Panel</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #F3F0FE; }
+    /* Pantalla de carga mientras arranca Flutter */
+    #loading { position: fixed; inset: 0; display: grid; place-items: center; background: linear-gradient(180deg, #7462CF, #311969); }
+    #loading div { width: 40px; height: 40px; border-radius: 50%; border: 4px solid rgba(226, 223, 248, .3); border-top-color: #E2DFF8; animation: spin .9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="loading" aria-label="Cargando el panel"><div></div></div>
+  <script>
+    window.addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

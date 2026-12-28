@@ -383,3 +383,8 @@ html:not(.js) .audience + .audience { margin-top: 72px; }
   .tabs { display: grid; grid-template-columns: 1fr 1.5fr; border-radius: 20px; width: 100%; }
   .tab { border-radius: 15px; padding: 11px 10px; line-height: 1.2; font-size: .92rem; }
 }
+
+/* "Ingresar" al panel web */
+.nav__links .nav__login { font-weight: 700; color: #fff; }
+.nav.is-solid .nav__links .nav__login { color: var(--violet); }
+.nav.is-open .nav__links .nav__login { color: var(--violet); }

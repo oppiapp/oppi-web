@@ -23,6 +23,8 @@ js = (ROOT / "main.js").read_text()
 html = html.replace('<link rel="stylesheet" href="/styles.css">', f"<style>\n{css}\n</style>")
 html = html.replace('<script src="/main.js" defer></script>', f"<script>\n{js}\n</script>")
 # Links del menú: anclas, funcionan igual. Imágenes y favicons: embebidas.
+# El archivo se abre fuera del sitio: el panel va con su dirección completa.
+html = html.replace('href="/panel/"', 'href="https://oppiapp.com/panel/"')
 html = re.sub(r'(src|href)="(/assets/[^"]+\.png)"', lambda m: f'{m.group(1)}="{data_uri(m.group(2))}"', html)
 assert "/assets/" not in html.split("og:image")[1].split("\n", 1)[1], "quedó una imagen sin embeber"
 

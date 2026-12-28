@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>oppi · Reservas, equipo y números para tu negocio de belleza</title>
+  <meta name="description" content="oppi es la app para peluquerías, barberías, salones y profesionales de belleza en Paraguay: recibí reservas, organizá a tu equipo, cobrá y mirá cuánto facturás. Sin cuota mensual.">
+  <link rel="canonical" href="https://oppiapp.com/">
+  <meta name="theme-color" content="#311969">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PY">
+  <meta property="og:site_name" content="oppi">
+  <meta property="og:title" content="oppi · Tu agenda llena, tu negocio en orden">
+  <meta property="og:description" content="Reservas, equipo, cobros y estadísticas para negocios y profesionales de belleza. Sin cuota mensual.">
+  <meta property="og:url" content="https://oppiapp.com/">
+  <meta property="og:image" content="https://oppiapp.com/assets/brand/app_icon.png">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+
+  <!-- Satoshi desde Fontshare (uso web permitido por su licencia; no se redistribuyen los archivos) -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="top">
+  <div class="wrap nav__inner">
+    <a href="#top" class="nav__logo" aria-label="oppi, inicio">
+      <img src="/assets/brand/logo_horizontal_mono.png" alt="oppi" class="logo-light" width="110" height="36">
+      <img src="/assets/brand/logo_horizontal.png" alt="oppi" class="logo-dark" width="110" height="36">
+    </a>
+    <nav class="nav__links" aria-label="Secciones">
+      <a href="#funciones">Funciones</a>
+      <a href="#para-quien">Para quién</a>
+      <a href="#numeros">Tus números</a>
+      <a href="#precio">Precio</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a href="#sumate" class="btn btn--light btn--sm nav__cta">Sumá tu negocio</a>
+    <button class="nav__burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero__inner">
+    <div class="hero__copy">
+      <p class="eyebrow eyebrow--light">Para negocios y profesionales de belleza</p>
+      <h1>Tu agenda llena.<br>Tu negocio en orden.</h1>
+      <p class="hero__lead">oppi es la app para peluquerías, barberías, salones de uñas y profesionales independientes en Paraguay. Recibí reservas las 24 horas, organizá a tu equipo, cobrá como prefieras y mirá cuánto facturás, todo desde el celular.</p>
+      <div class="hero__ctas">
+        <a href="#sumate" class="btn btn--light">Quiero sumarme</a>
+        <a href="#como-funciona" class="btn btn--ghost">Ver cómo funciona</a>
+      </div>
+      <ul class="hero__ticks">
+        <li>Sin cuota mensual</li>
+        <li>0 % de comisión en propinas</li>
+        <li>Al cliente no le cobramos nada</li>
+      </ul>
+    </div>
+
+    <!-- Mockup del inicio de un negocio (datos de ejemplo) -->
+    <div class="hero__visual" aria-hidden="true">
+      <div class="phone">
+        <div class="phone__notch"></div>
+        <div class="phone__screen">
+          <div class="app-top">
+            <div>
+              <p class="app-top__hi">Tu negocio</p>
+              <p class="app-top__name">Valen's Peluquería</p>
+            </div>
+            <img src="/assets/img/face_peinadora.png" alt="" class="avatar avatar--sm">
+          </div>
+          <div class="app-card app-card--night">
+            <p class="app-card__label">Facturado en diciembre</p>
+            <p class="app-card__big">Gs. 18.450.000</p>
+            <div class="mini-bars">
+              <span style="--h:38%"></span><span style="--h:52%"></span><span style="--h:45%"></span><span style="--h:63%"></span><span style="--h:58%"></span><span style="--h:74%"></span><span style="--h:69%"></span><span style="--h:92%"></span>
+            </div>
+          </div>
+          <div class="app-row">
+            <div class="app-kpi"><p class="app-kpi__n">14</p><p class="app-kpi__l">Reservas hoy</p></div>
+            <div class="app-kpi"><p class="app-kpi__n">4,9 ★</p><p class="app-kpi__l">Calificación</p></div>
+          </div>
+          <p class="app-section">Reservas de hoy</p>
+          <div class="app-booking">
+            <img src="/assets/img/face_cliente.png" alt="" class="avatar avatar--xs">
+            <div><p class="b-t">Corte y brushing</p><p class="b-s">10:00 · con Lucía</p></div>
+            <span class="pill pill--ok">Confirmada</span>
+          </div>
+          <div class="app-booking">
+            <img src="/assets/img/face_maquilladora.png" alt="" class="avatar avatar--xs">
+            <div><p class="b-t">Color completo</p><p class="b-s">11:30 · con Sofía</p></div>
+            <span class="pill pill--wait">Pendiente</span>
+          </div>
+          <div class="app-booking">
+            <img src="/assets/img/face_profesora.png" alt="" class="avatar avatar--xs">
+            <div><p class="b-t">Manicura semipermanente</p><p class="b-s">14:00 · con Ana</p></div>
+            <span class="pill pill--ok">Confirmada</span>
+          </div>
+        </div>
+      </div>
+      <div class="float-card float-card--a">
+        <span class="dot"></span>
+        <div><p class="fc-t">Nueva solicitud</p><p class="fc-s">Barba y corte · Mié 15 · 18:00</p></div>
+      </div>
+      <div class="float-card float-card--b">
+        <p class="fc-t">Gs. 150.000</p><p class="fc-s">Pago con QR recibido</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul class="rubros" aria-label="Rubros">
+      <li>Peluquería</li><li>Barbería</li><li>Manicura</li><li>Pestañas</li><li>Cejas</li><li>Maquillaje</li><li>Peinados</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PROBLEMA ============ -->
+<section class="section problem">
+  <div class="wrap">
+    <p class="eyebrow">¿Te suena?</p>
+    <h2 class="h2-narrow">Turnos en un cuaderno, WhatsApp a las 11 de la noche y a fin de mes no sabés cuánto entró.</h2>
+    <div class="problem__grid">
+      <div class="problem__item">
+        <p class="problem__x">Antes</p>
+        <ul>
+          <li>Respondés mensajes todo el día para cerrar un turno.</li>
+          <li>Clientes que no vienen y no avisan.</li>
+          <li>No sabés qué servicio o qué profesional rinde más.</li>
+          <li>Tu equipo se organiza con capturas de pantalla.</li>
+        </ul>
+      </div>
+      <div class="problem__item problem__item--ok">
+        <p class="problem__x">Con oppi</p>
+        <ul>
+          <li>El cliente elige servicio, día y hora; vos confirmás con un toque.</li>
+          <li>Recordatorios automáticos y política de cancelación clara.</li>
+          <li>Facturado, ticket promedio y ocupación, al día.</li>
+          <li>Una agenda para todo el equipo y todas las sucursales.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FUNCIONES ============ -->
+<section class="section section--tint" id="funciones">
+  <div class="wrap">
+    <p class="eyebrow">Funciones</p>
+    <h2>Todo lo que tu negocio necesita, en una sola app</h2>
+    <p class="lead">Sin planillas, sin cuadernos y sin otra app para cada cosa.</p>
+    <div class="features">
+      <article class="feature">
+        <div class="feature__icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+        <h3>Reservas 24/7</h3>
+        <p>Tus clientes reservan solos, a cualquier hora. Cada solicitud te llega al celular y la confirmás o rechazás con un toque; nosotros le avisamos al cliente.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 0 5.5 2.2 5.5 5.4"/></svg></div>
+        <h3>Agenda de todo el equipo</h3>
+        <p>Cargá los horarios de cada profesional y mirá quién está disponible, quién está atendiendo y qué viene después.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+        <h3>Varias sucursales</h3>
+        <p>Cada sucursal con su dirección, teléfono, horario y equipo. Los reportes se ven por sucursal o todo junto.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
+        <h3>Tu link de reservas</h3>
+        <p>Un link propio, tipo <strong>oppiapp.com/n/tu-negocio</strong>, para poner en tu Instagram, mandar por WhatsApp o imprimir en un QR.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h3"/></svg></div>
+        <h3>Cobrá como quieras</h3>
+        <p>Tarjeta, QR, transferencia o efectivo: vos elegís qué aceptás. Cobrás el día del servicio y las propinas son 100 % del profesional.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
+        <h3>Estadísticas y reportes</h3>
+        <p>Facturado, ticket promedio, ocupación de agenda, clientes recurrentes y rendimiento de cada profesional y cada servicio.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div>
+        <h3>Chat en cada reserva</h3>
+        <p>Hablá con tu cliente dentro de la reserva, sin dar tu número personal. Tu teléfono se muestra recién cuando la reserva está confirmada.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+        <h3>Recordatorios automáticos</h3>
+        <p>Notificaciones para vos y para tu cliente antes de cada turno. Menos olvidos, menos sillas vacías.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg></div>
+        <h3>Reseñas y clientes nuevos</h3>
+        <p>Perfil verificado, portfolio de tus trabajos y reseñas reales. Te encuentran clientes que están cerca y buscan lo que hacés.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARA QUIÉN ============ -->
+<section class="section" id="para-quien">
+  <div class="wrap">
+    <p class="eyebrow">Para quién</p>
+    <h2>Trabajes con un equipo o por tu cuenta</h2>
+    <div class="tabs" role="tablist" aria-label="Tipo de cuenta">
+      <button class="tab is-active" role="tab" aria-selected="true" aria-controls="panel-negocio" id="tab-negocio">Negocios</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-pro" id="tab-pro">Profesionales independientes</button>
+    </div>
+
+    <div class="audience" id="panel-negocio" role="tabpanel" aria-labelledby="tab-negocio">
+      <div class="audience__copy">
+        <h3>Tu equipo, todo en un lugar</h3>
+        <p>Para peluquerías, barberías, salones y spas con uno o varios profesionales y una o varias sucursales.</p>
+        <ul class="checks">
+          <li><strong>Sumá a tu equipo</strong> invitándolo por email, o cargalo a mano si no usa la app: vos manejás sus horarios y reservas.</li>
+          <li><strong>Reservas por profesional</strong>: el cliente elige con quién atenderse y el negocio confirma.</li>
+          <li><strong>Sucursales</strong> con su propio horario, dirección y equipo.</li>
+          <li><strong>Reportes del negocio</strong>: lo que suma cada profesional, propinas del equipo, ocupación y servicios más vendidos.</li>
+          <li><strong>Avisos de clientes inactivos</strong> para invitarlos a volver.</li>
+        </ul>
+        <a href="#sumate" class="btn btn--primary">Registrar mi negocio</a>
+      </div>
+      <div class="audience__visual">
+        <img src="/assets/img/scene_nodos.png" alt="Ilustración de un equipo de profesionales conectado" width="256" height="245">
+      </div>
+    </div>
+
+    <div class="audience" id="panel-pro" role="tabpanel" aria-labelledby="tab-pro">
+      <div class="audience__copy">
+        <h3>Tu plataforma para conseguir más clientes</h3>
+        <p>Para peluqueras, barberos, manicuras, maquilladoras y especialistas en cejas y pestañas que trabajan por su cuenta, en un local o a domicilio.</p>
+        <ul class="checks">
+          <li><strong>Perfil verificado</strong> con tus servicios, precios, duración y portfolio.</li>
+          <li><strong>Clientes que te encuentran cerca</strong> y ven a qué distancia estás.</li>
+          <li><strong>Tu agenda y tus horarios</strong>: vos decidís qué días y horas atendés.</li>
+          <li><strong>Cobrá con tarjeta, QR, transferencia o efectivo</strong>, y recibí propinas sin comisión.</li>
+          <li><strong>Tus estadísticas</strong>: facturado, ocupación, clientes recurrentes, calificación y cumplimiento.</li>
+          <li>¿Trabajás también en un negocio? <strong>Con la misma cuenta</strong> podés ser parte de su equipo.</li>
+        </ul>
+        <a href="#sumate" class="btn btn--primary">Crear mi perfil</a>
+      </div>
+      <div class="audience__visual">
+        <img src="/assets/img/scene_orbita.png" alt="Ilustración de una profesional rodeada de clientes" width="256" height="245">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NÚMEROS ============ -->
+<section class="section section--night" id="numeros">
+  <div class="wrap numbers">
+    <div class="numbers__copy">
+      <p class="eyebrow eyebrow--light">Tus números</p>
+      <h2>Sabé cuánto facturás, sin hacer cuentas</h2>
+      <p class="lead lead--light">oppi suma cada servicio completado y te muestra cómo va tu negocio, por semana, por mes, por sucursal y por profesional.</p>
+      <ul class="metric-list">
+        <li><span>Facturado</span>lo que generaron los servicios completados</li>
+        <li><span>Ticket promedio</span>cuánto gasta cada cliente por visita</li>
+        <li><span>Ocupación</span>qué parte de la agenda está reservada</li>
+        <li><span>Recurrentes</span>cuántos clientes vuelven</li>
+        <li><span>Cumplimiento</span>reservas confirmadas que se mantienen</li>
+      </ul>
+    </div>
+    <div class="dash" aria-label="Ejemplo del panel de estadísticas">
+      <div class="dash__head">
+        <p class="dash__title">Estadísticas · Diciembre</p>
+        <span class="dash__tag">Ejemplo</span>
+      </div>
+      <div class="dash__kpis">
+        <div><p class="k">Gs. 18,4 M</p><p class="l">Facturado</p><p class="d up">+12 %</p></div>
+        <div><p class="k">Gs. 142.000</p><p class="l">Ticket promedio</p><p class="d up">+5 %</p></div>
+        <div><p class="k">78 %</p><p class="l">Ocupación</p><p class="d up">+9 pts</p></div>
+        <div><p class="k">61 %</p><p class="l">Recurrentes</p><p class="d">=</p></div>
+      </div>
+      <p class="dash__sub">Reservas por semana · últimas 8</p>
+      <div class="bars">
+        <div style="--h:44%"><span>22</span></div><div style="--h:51%"><span>26</span></div><div style="--h:47%"><span>24</span></div><div style="--h:60%"><span>31</span></div>
+        <div style="--h:57%"><span>29</span></div><div style="--h:70%"><span>36</span></div><div style="--h:76%"><span>39</span></div><div style="--h:92%" class="now"><span>47</span></div>
+      </div>
+      <p class="dash__sub">Lo que suma cada profesional</p>
+      <ul class="ranking">
+        <li><img src="/assets/img/face_peinadora.png" alt=""><span>Lucía</span><i style="--w:92%"></i><b>Gs. 6,1 M</b></li>
+        <li><img src="/assets/img/face_maquilladora.png" alt=""><span>Sofía</span><i style="--w:74%"></i><b>Gs. 4,9 M</b></li>
+        <li><img src="/assets/img/face_barbero.png" alt=""><span>Diego</span><i style="--w:61%"></i><b>Gs. 4,0 M</b></li>
+        <li><img src="/assets/img/face_manicura.png" alt=""><span>Ana</span><i style="--w:52%"></i><b>Gs. 3,4 M</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CÓMO FUNCIONA ============ -->
+<section class="section" id="como-funciona">
+  <div class="wrap">
+    <p class="eyebrow">Cómo funciona</p>
+    <h2>Empezás a recibir reservas hoy</h2>
+    <ol class="steps">
+      <li>
+        <span class="steps__n">1</span>
+        <h3>Creá tu cuenta</h3>
+        <p>Descargá oppi y registrate con email, Google o Apple como negocio o como profesional.</p>
+      </li>
+      <li>
+        <span class="steps__n">2</span>
+        <h3>Cargá servicios y horarios</h3>
+        <p>Nombre, precio y duración de cada servicio, tus sucursales y los días y horas en que atiende cada uno.</p>
+      </li>
+      <li>
+        <span class="steps__n">3</span>
+        <h3>Compartí tu link</h3>
+        <p>Por WhatsApp, Instagram o donde quieras. Además, te encuentran los clientes que buscan en oppi.</p>
+      </li>
+      <li>
+        <span class="steps__n">4</span>
+        <h3>Confirmá, atendé y cobrá</h3>
+        <p>Confirmás con un toque, el cliente recibe su recordatorio y vos ves cómo crecen tus números.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ CLIENTES ============ -->
+<section class="section section--tint">
+  <div class="wrap clients">
+    <div class="clients__visual">
+      <img src="/assets/img/scene_respaldada.png" alt="Ilustración de una profesional verificada" width="256" height="193">
+    </div>
+    <div class="clients__copy">
+      <p class="eyebrow">Lo que viven tus clientes</p>
+      <h2>Reservar con vos se vuelve facilísimo</h2>
+      <ul class="checks">
+        <li><strong>Reservan en segundos</strong>: eligen servicio, profesional, día y hora.</li>
+        <li><strong>Confían antes de llegar</strong>: perfiles verificados con cédula, reseñas reales y precios claros.</li>
+        <li><strong>Pagan como les queda cómodo</strong>, sin ningún cargo extra por usar oppi.</li>
+        <li><strong>Reglas claras para todos</strong>: cancelación gratis con anticipación y un indicador de confiabilidad que premia a quien cumple.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRECIO ============ -->
+<section class="section" id="precio">
+  <div class="wrap">
+    <p class="eyebrow">Precio</p>
+    <h2>Pagás solo cuando ganás</h2>
+    <p class="lead">Sin cuota mensual, sin contrato y sin costo de alta.</p>
+    <div class="pricing">
+      <div class="price-card">
+        <p class="price-card__label">Comisión por reserva</p>
+        <p class="price-card__big">10 %</p>
+        <p class="price-card__note">sobre el valor del servicio reservado por oppi</p>
+        <ul class="checks checks--compact">
+          <li>Registro y uso de la app gratis</li>
+          <li>Reservas, agenda, equipo y sucursales ilimitados</li>
+          <li>Estadísticas y reportes incluidos</li>
+          <li>Soporte por WhatsApp</li>
+        </ul>
+        <a href="#sumate" class="btn btn--primary btn--block">Empezar gratis</a>
+      </div>
+      <div class="price-zero">
+        <div><p class="z">0 %</p><p>de comisión en propinas: son 100 % del profesional</p></div>
+        <div><p class="z">Gs. 0</p><p>de cargo extra para tus clientes</p></div>
+        <div><p class="z">Gs. 0</p><p>de cuota mensual o costo de alta</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section section--tint" id="preguntas">
+  <div class="wrap faq-wrap">
+    <div>
+      <p class="eyebrow">Preguntas frecuentes</p>
+      <h2>Lo que más nos preguntan</h2>
+      <p class="lead">¿Te queda otra duda? <a href="#sumate" class="link">Escribinos</a> y te respondemos.</p>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>¿Cuánto cuesta oppi?</summary>
+        <p>Registrarte y usar la app es gratis. oppi cobra una comisión del 10 % sobre el valor de cada servicio reservado por la app. No hay cuota mensual, y no cobramos comisión sobre las propinas.</p>
+      </details>
+      <details>
+        <summary>¿Mis clientes tienen que pagar algo?</summary>
+        <p>No. Para el cliente oppi es gratis: paga el precio del servicio que publicaste y nada más.</p>
+      </details>
+      <details>
+        <summary>¿Cómo cobro?</summary>
+        <p>Vos elegís qué medios aceptás: tarjeta, QR, transferencia o efectivo. Los pagos con tarjeta y QR los procesa un proveedor de pagos seguro y cobrás el día del servicio.</p>
+      </details>
+      <details>
+        <summary>Tengo un negocio con varios profesionales, ¿cómo los sumo?</summary>
+        <p>Si ya usan oppi, invitalos por email y aparecen en tu equipo cuando aceptan. Si no usan la app, agregalos a mano: vos cargás sus horarios y manejás sus reservas.</p>
+      </details>
+      <details>
+        <summary>¿Puedo tener más de una sucursal?</summary>
+        <p>Sí. Cada sucursal tiene su dirección, teléfono, horario y equipo, y los reportes se pueden ver por sucursal o del negocio completo.</p>
+      </details>
+      <details>
+        <summary>¿Qué pasa si un cliente cancela o no viene?</summary>
+        <p>La cancelación es gratis hasta unas horas antes del turno. Las cancelaciones tardías afectan el indicador de confiabilidad del cliente, y si un profesional no se presenta, el cliente puede reportarlo. Nuestro equipo revisa cada caso.</p>
+      </details>
+      <details>
+        <summary>¿Por qué me piden documentos para registrarme?</summary>
+        <p>Para que tus clientes confíen en vos. A los profesionales les pedimos foto de perfil, cédula y currículum; a los negocios, su logo o una foto. Los documentos nunca se muestran: solo los usamos para verificar la identidad.</p>
+      </details>
+      <details>
+        <summary>¿Qué rubros aceptan?</summary>
+        <p>Empezamos con belleza: peluquería, barbería, manicura, pestañas, cejas y maquillaje. Pronto se suman hogar, salud, educación, mascotas, eventos y más.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section class="cta" id="sumate">
+  <div class="wrap cta__inner">
+    <img src="/assets/brand/isotipo_mono.png" alt="" class="cta__mark" width="64" height="56">
+    <h2>Sumá tu negocio a oppi</h2>
+    <p>Escribinos y te ayudamos a dejar tu perfil listo para recibir reservas: servicios, horarios, equipo y link para compartir.</p>
+    <div class="cta__btns">
+      <a class="btn btn--light" data-whatsapp="Hola, quiero sumar mi negocio a oppi" href="https://wa.me/595986180662?text=Hola%2C%20quiero%20sumar%20mi%20negocio%20a%20oppi" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" class="btn__ico"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+        Escribinos por WhatsApp
+      </a>
+      <a class="btn btn--ghost" data-email href="mailto:soporte@oppiapp.com">Mandanos un email</a>
+    </div>
+    <p class="cta__stores" data-stores></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div>
+      <img src="/assets/brand/logo_horizontal.png" alt="oppi" width="110" height="36">
+      <p class="footer__tag">Todos los servicios que necesitás, en un solo lugar.</p>
+    </div>
+    <nav class="footer__links" aria-label="Pie de página">
+      <a href="#funciones">Funciones</a>
+      <a href="#precio">Precio</a>
+      <a href="#preguntas">Preguntas</a>
+      <a data-email href="mailto:soporte@oppiapp.com">Contacto</a>
+    </nav>
+    <p class="footer__legal">© <span data-year>2026</span> oppi · Paraguay</p>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+</body>
+</html>

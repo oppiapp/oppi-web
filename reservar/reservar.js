@@ -432,10 +432,11 @@
 
   // ---------- Mis reservas ----------
 
+  // /bookings/my devuelve el estado ya traducido (BookingStatus.displayName)
   const STATUS = {
-    PENDING: ['Esperando confirmación', 'PENDING'], CONFIRMED: ['Confirmada', 'CONFIRMED'],
-    COMPLETED: ['Completada', 'COMPLETED'], CANCELLED: ['Cancelada', 'CANCELLED'],
-    EXPIRED: ['Vencida', 'EXPIRED'], UNDER_REVIEW: ['En revisión', 'PENDING'],
+    Pendiente: ['Esperando confirmación', 'PENDING', true], Confirmada: ['Confirmada', 'CONFIRMED', true],
+    Completada: ['Completada', 'COMPLETED'], Cancelada: ['Cancelada', 'CANCELLED'],
+    Expirada: ['Vencida', 'EXPIRED'], 'En revisión': ['En revisión', 'PENDING'],
   };
 
   async function showMine(justBookedId) {
@@ -452,7 +453,7 @@
       return fatal('No pudimos cargar tus reservas', e.message);
     }
     const now = Date.now();
-    const upcoming = list.filter((b) => ['PENDING', 'CONFIRMED'].includes(b.status) && new Date(b.scheduledAt) > now)
+    const upcoming = list.filter((b) => STATUS[b.status]?.[2] && new Date(b.scheduledAt) > now)
       .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
     const just = justBookedId ? `<div class="bk-card center"><div class="done-ic">✓</div>
       <h2 style="justify-content:center">¡Reserva enviada!</h2>

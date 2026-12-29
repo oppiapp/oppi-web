@@ -681,7 +681,7 @@
         <span><b>${PAY[m]}</b><small>${PAY_SUB[m]}</small></span></button>${
         m === 'CARD' && v.method === 'CARD' ? `<div class="cards">${cardPicker(b.acceptedPaymentMethods)}</div>` : ''}`).join('')}
       ${v.error ? `<p class="err">${esc(v.error)}</p>` : ''}
-      <button class="btn" id="pay-go"${ready && !v.busy ? '' : ' disabled'}>${v.busy ? 'Pagando…' : `Pagar ${gs(b.balanceDue)}`}</button>`
+      <button class="btn" id="pay-go"${ready && !v.busy ? '' : ' disabled'}>${v.busy ? 'Pagando…' : `Pagar ${gs(b.balanceDue)}`}</button>
       <p class="muted" style="font-size:13px">También podés pagar en el local: pedile que lo marque como cobrado en su app.</p>`
       : '<p class="muted">Quien te atiende no cobra con tarjeta ni QR. Pagale en el local y pedile que lo marque como cobrado en su app.</p>'}
       <button class="link" id="pay-back">Volver a mis reservas</button></div>`);

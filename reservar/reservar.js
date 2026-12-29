@@ -67,7 +67,107 @@
       <p class="muted">${esc(text)}</p><a class="btn ghost" href="/">Ir a oppiapp.com</a></div>`;
   }
 
-  const PAY = { CASH: 'Efectivo', TRANSFER: 'Transferencia' };
+  // Medios de pago (mismos códigos que el backend). CARD agrupa crédito y débito.
+  const PAY = { CARD: 'Tarjeta', QR: 'QR', CASH: 'Efectivo', TRANSFER: 'Transferencia', CARD_POS: 'Tarjeta en el local' };
+  const PAY_SUB = {
+    CARD: 'Crédito o débito, desde acá', QR: 'Desde la app de tu banco',
+    CASH: 'En el lugar', TRANSFER: 'Te pasan los datos al confirmar', CARD_POS: 'Con el POS, el día del servicio',
+  };
+  const ALL_METHODS = ['CARD_CREDIT', 'CARD_DEBIT', 'QR', 'TRANSFER', 'CASH'];
+  const OFFLINE = ['CASH', 'TRANSFER', 'CARD_POS'];
+  const isCard = (m) => m === 'CARD_CREDIT' || m === 'CARD_DEBIT';
+
+  // Tarjetas guardadas de la cuenta y el formulario para sumar una
+  const wallet = { cards: null, loading: false, cardId: null, form: null, testMode: true };
+
+  /** Opciones para elegir según lo que acepta quien atiende. Con "Al finalizar" no hay QR (no se cobra solo). */
+  function payOptions(accepted, after) {
+    const list = accepted && accepted.length ? accepted : ALL_METHODS;
+    const out = [];
+    if (list.some(isCard)) out.push('CARD');
+    if (list.includes('QR') && !after) out.push('QR');
+    OFFLINE.forEach((m) => { if (list.includes(m)) out.push(m); });
+    return out;
+  }
+
+  async function loadCards() {
+    if (!session || wallet.loading || wallet.cards) return;
+    wallet.loading = true;
+    // /config pide sesión: con MOCK los pagos se aprueban sin mover dinero real
+    api('/config', { auth: true }).then((c) => { wallet.testMode = (c?.payments?.provider || 'MOCK') === 'MOCK'; rerender(); }).catch(() => {});
+    try {
+      wallet.cards = await api('/payments/cards', { auth: true });
+      const def = wallet.cards.find((c) => c.isDefault) || wallet.cards[0];
+      if (def && wallet.cardId == null) wallet.cardId = def.id;
+    } catch (_) { wallet.cards = []; }
+    wallet.loading = false;
+    rerender();
+  }
+
+  const brandOf = (n) => /^4/.test(n) ? 'VISA' : /^(5[1-5]|2[2-7])/.test(n) ? 'MASTERCARD' : /^3[47]/.test(n) ? 'AMEX' : 'OTHER';
+  const BRAND = { VISA: 'Visa', MASTERCARD: 'Mastercard', AMEX: 'Amex', OTHER: 'Tarjeta' };
+  function luhn(n) {
+    let sum = 0;
+    for (let i = 0; i < n.length; i++) {
+      let d = Number(n[n.length - 1 - i]);
+      if (i % 2) { d *= 2; if (d > 9) d -= 9; }
+      sum += d;
+    }
+    return n.length >= 13 && sum % 10 === 0;
+  }
+
+  /** Lista de tarjetas guardadas + "Agregar tarjeta". El número completo nunca sale del navegador. */
+  function cardPicker(accepted) {
+    if (!wallet.cards) return '<p class="muted">Cargando tus tarjetas…</p>';
+    const list = accepted && accepted.length ? accepted : ALL_METHODS;
+    const usable = wallet.cards.filter((c) => list.includes(c.kind));
+    const f = wallet.form;
+    const cards = usable.map((c) => `<button class="opt${wallet.cardId === c.id ? ' on' : ''}" data-card="${c.id}">
+        <span><b>${esc(BRAND[c.brand] || 'Tarjeta')} •••• ${esc(c.last4)}</b>
+        <small>${c.kind === 'CARD_DEBIT' ? 'Débito' : 'Crédito'}${c.expMonth ? ` · vence ${pad(c.expMonth)}/${String(c.expYear).slice(-2)}` : ''}</small></span></button>`).join('');
+    const form = f ? `<div class="card-form">
+        <label for="c-number">Número de tarjeta</label>
+        <input id="c-number" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" value="${esc(f.number)}">
+        <div class="two"><div><label for="c-exp">Vencimiento</label>
+        <input id="c-exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" value="${esc(f.exp)}"></div>
+        <div><label for="c-cvc">CVC</label><input id="c-cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" value="${esc(f.cvc)}"></div></div>
+        <label for="c-name">Nombre en la tarjeta</label>
+        <input id="c-name" autocomplete="cc-name" value="${esc(f.name)}">
+        <div class="chips">${['CARD_CREDIT', 'CARD_DEBIT'].filter((k) => list.includes(k)).map((k) =>
+          `<button class="chip${f.kind === k ? ' on' : ''}" data-kind="${k}">${k === 'CARD_DEBIT' ? 'Débito' : 'Crédito'}</button>`).join('')}</div>
+        ${f.error ? `<p class="err">${esc(f.error)}</p>` : ''}
+        <button class="btn ghost" id="save-card"${f.busy ? ' disabled' : ''}>${f.busy ? 'Guardando…' : 'Guardar tarjeta'}</button>
+        </div>` : `<button class="link add" id="add-card">+ Agregar tarjeta</button>`;
+    const note = wallet.testMode
+      ? '<p class="note">Modo de prueba: los pagos con tarjeta y QR se aprueban sin mover dinero real.</p>' : '';
+    return cards + form + note;
+  }
+
+  async function saveCard() {
+    const f = wallet.form;
+    const number = f.number.replace(/\D/g, '');
+    const m = /^(\d{2})\s*\/\s*(\d{2})$/.exec(f.exp.trim());
+    const now = new Date();
+    f.error = !luhn(number) ? 'Revisá el número de la tarjeta.'
+      : !m || +m[1] < 1 || +m[1] > 12 ? 'Poné el vencimiento como MM/AA.'
+      : (2000 + +m[2]) * 12 + +m[1] < now.getFullYear() * 12 + now.getMonth() + 1 ? 'La tarjeta está vencida.'
+      : !/^\d{3,4}$/.test(f.cvc) ? 'Revisá el código de seguridad.'
+      : f.name.trim().length < 3 ? 'Poné el nombre como figura en la tarjeta.' : null;
+    if (f.error) return rerender();
+    f.busy = true; rerender();
+    try {
+      // Con Bancard la tarjeta se carga en su formulario seguro y acá llega solo el token
+      const card = await api('/payments/cards', { method: 'POST', auth: true, body: JSON.stringify({
+        brand: brandOf(number), last4: number.slice(-4), kind: f.kind, holderName: f.name.trim(),
+        expMonth: +m[1], expYear: 2000 + +m[2], makeDefault: true }) });
+      wallet.cards = [card, ...(wallet.cards || []).map((c) => ({ ...c, isDefault: false }))];
+      wallet.cardId = card.id;
+      wallet.form = null;
+    } catch (e) { f.error = e.message; f.busy = false; }
+    rerender();
+  }
+
+  const selectedCard = () => wallet.cards?.find((c) => c.id === wallet.cardId);
 
   // ---------- Estado ----------
 
@@ -76,7 +176,7 @@
     services: [], location: 'EN_LOCAL', proAddress: null,
     service: null, offer: null, date: null, time: null,
     where: 'EN_LOCAL', slots: null, loadingSlots: false,
-    pay: null, sending: false, error: null,
+    pay: null, timing: 'NOW', debt: false, sending: false, error: null,
     form: { address: '', notes: '' },
     // Cuenta: LOGIN, SIGNUP, CODE (código del email), GOOGLE_NEW (completar el alta con Google)
     auth: { mode: 'SIGNUP', name: '', email: '', phone: '', password: '', code: '', emailToken: null,
@@ -144,8 +244,9 @@
     render();
   }
 
-  /** Medios que se pagan en el lugar y acepta quien atiende; sin ninguno, se paga desde la app al terminar. */
-  const offlinePays = () => (state.offer?.payments || ['CASH']).filter((m) => PAY[m]);
+  const bookingPays = () => payOptions(state.offer?.payments, state.timing === 'AFTER');
+  const currentPay = () => { const o = bookingPays(); return o.includes(state.pay) ? state.pay : o[0]; };
+  const isOnline = (k) => k === 'CARD' || k === 'QR';
 
   function pickService(id) {
     state.service = state.services.find((s) => s.id === id);
@@ -170,17 +271,23 @@
   }
 
   function canSend() {
-    return session && state.offer && state.time && !state.sending
+    const k = currentPay();
+    return session && state.offer && state.time && !state.sending && k
+      && (k !== 'CARD' || selectedCard())
       && (state.where !== 'A_DOMICILIO' || state.form.address.trim().length >= 5);
   }
 
   async function send() {
     if (!canSend()) return;
-    state.sending = true; state.error = null; render();
-    const pays = offlinePays();
-    const method = pays.length ? (state.pay || pays[0]) : null;
+    state.sending = true; state.error = null; state.debt = false; render();
+    const k = currentPay();
+    const card = k === 'CARD' ? selectedCard() : null;
+    const method = card ? card.kind : k;
+    // Efectivo, transferencia y POS se pagan en el lugar, al terminar
+    const timing = isOnline(k) ? state.timing : 'AFTER';
+    let b;
     try {
-      const b = await api('/bookings', {
+      b = await api('/bookings', {
         method: 'POST', auth: true,
         body: JSON.stringify({
           professionalId: state.offer.professionalId,
@@ -191,17 +298,32 @@
           serviceLocation: state.kind === 'PRO' ? state.where : null,
           clientAddress: state.where === 'A_DOMICILIO' ? state.form.address : null,
           paymentMethod: method,
-          paymentTiming: 'AFTER',
+          paymentTiming: timing,
+          // Al finalizar con tarjeta: esta tarjeta se cobra sola al terminar el servicio
+          cardId: timing === 'AFTER' && card ? card.id : null,
         }),
       });
-      history.pushState(null, '', `/reservar/?${apiParam}mis=1`);
-      showMine(b.id);
     } catch (e) {
       state.sending = false;
       state.error = e.status === 401 ? 'Tu sesión venció. Volvé a entrar.' : e.message;
+      state.debt = e.status === 402;
       if (e.status === 409) { state.time = null; loadSlots(); }
       render();
+      return;
     }
+    history.pushState(null, '', `/reservar/?${apiParam}mis=1`);
+    if (timing === 'NOW' && isOnline(k)) {
+      // Pagar ahora: la reserva ya está; si el pago no pasa, se reintenta desde "Mis reservas"
+      try {
+        const pay = await api(`/payments/bookings/${b.id}/pay`, { method: 'POST', auth: true,
+          body: JSON.stringify({ method, cardId: card?.id ?? null }) });
+        if (pay.status === 'PENDING' && method === 'QR') return showQr(pay, b);
+        return showMine(b.id);
+      } catch (e) {
+        return showMine(b.id, `La reserva quedó hecha pero el pago no pasó: ${e.message} Podés pagar acá abajo.`);
+      }
+    }
+    showMine(b.id);
   }
 
   // ---------- Cuenta ----------
@@ -386,12 +508,24 @@
       const address = s.where === 'A_DOMICILIO'
         ? `<label for="f-address">Dirección</label><input id="f-address" autocomplete="street-address"
            placeholder="Calle, número y barrio" value="${esc(f.address)}">` : '';
-      const pays = offlinePays();
-      const pay = pays.length > 1
-        ? `<label>¿Cómo pagás?</label><div class="chips">${pays.map((m) =>
-          `<button class="chip${(s.pay || pays[0]) === m ? ' on' : ''}" data-pay="${m}">${PAY[m]}</button>`).join('')}</div>`
-        : '';
-      const payText = pays.length ? `${PAY[s.pay || pays[0]]}, en el lugar` : 'Desde la app, al terminar';
+      if (session) loadCards();
+      const all = payOptions(s.offer.payments, false);
+      const hasOnline = all.some(isOnline);
+      const k = currentPay();
+      const timing = hasOnline ? `<label>¿Cuándo pagás?</label><div class="seg">
+          <button class="${s.timing === 'NOW' ? 'on' : ''}" data-timing="NOW">Pagar ahora</button>
+          <button class="${s.timing === 'AFTER' ? 'on' : ''}" data-timing="AFTER">Al finalizar</button></div>` : '';
+      const pays = bookingPays();
+      const pay = `<label>¿Cómo pagás?</label>${pays.map((m) => `<button class="opt${k === m ? ' on' : ''}" data-pay="${m}">
+          <span><b>${PAY[m]}</b><small>${PAY_SUB[m]}</small></span></button>${
+          m === 'CARD' && k === 'CARD' ? `<div class="cards">${cardPicker(s.offer.payments)}</div>` : ''}`).join('')}
+        <p class="muted" style="font-size:13px;margin:6px 0 0">${
+          k === 'CARD' && s.timing === 'AFTER' ? 'No se cobra nada ahora. Al terminar el servicio se cobra solo de esta tarjeta, con lo que se haya sumado.'
+          : isOnline(k) ? 'Se cobra al reservar. Si cancelás a tiempo, te lo devolvemos.'
+          : 'Pagás en el lugar, al terminar el servicio.'}</p>`;
+      const payText = !k ? '' : k === 'CARD'
+        ? `${selectedCard() ? `${BRAND[selectedCard().brand] || 'Tarjeta'} •••• ${selectedCard().last4}` : 'Tarjeta'}${s.timing === 'AFTER' ? ', al terminar' : ', ahora'}`
+        : k === 'QR' ? 'QR, ahora' : `${PAY[k]}, en el lugar`;
       const place = s.kind === 'BUSINESS'
         ? [s.offer.branchName, s.offer.branchAddress].filter(Boolean).join(' · ')
         : s.where === 'A_DOMICILIO' ? 'A domicilio' : (s.proAddress || 'En su espacio');
@@ -399,7 +533,7 @@
       const n = multi ? 4 : 3;
       html += `<div class="bk-card" id="step-you"><h2><span class="n">${n}</span>${session ? 'Confirmá tu reserva' : 'Entrá a tu cuenta'}</h2>
         ${accountCard(n)}
-        ${session ? `${where}${address}${pay}
+        ${session ? `${where}${address}${timing}${pay}
         <label for="f-notes">Algo que quieras aclarar <span>· opcional</span></label>
         <textarea id="f-notes" maxlength="500">${esc(f.notes)}</textarea>` : ''}
         <div class="sum">
@@ -407,17 +541,23 @@
           <div><span>Con</span><b>${esc(s.offer.name)}</b></div>
           <div><span>Cuándo</span><b>${esc(longDate(d))}, ${s.time}</b></div>
           ${place ? `<div><span>Dónde</span><b style="text-align:right">${esc(place)}</b></div>` : ''}
-          <div><span>Pago</span><b>${esc(payText)}</b></div>
+          ${session && payText ? `<div><span>Pago</span><b>${esc(payText)}</b></div>` : ''}
           <div><span>Total</span><b>${gs(s.service.price)}</b></div>
         </div>
         ${session ? `${s.error ? `<p class="err">${esc(s.error)}</p>` : ''}
-        <button class="btn" id="send"${canSend() ? '' : ' disabled'}>${s.sending ? 'Reservando…' : 'Reservar'}</button>` : ''}
+        ${s.debt ? `<a class="btn ghost" href="/reservar/?${apiParam}mis=1" style="margin-bottom:10px">Ver lo que tenés para pagar</a>` : ''}
+        <button class="btn" id="send"${canSend() ? '' : ' disabled'}>${s.sending ? 'Reservando…' : k && isOnline(k) && s.timing === 'NOW' ? `Reservar y pagar ${gs(s.service.price)}` : 'Reservar'}</button>` : ''}
         <p class="muted" style="font-size:12px">Al ${session ? 'reservar' : 'crear tu cuenta'} aceptás los
         <a href="/terminos/">términos</a> y la <a href="/privacidad/">política de privacidad</a> de oppi.</p></div>`;
     } else if (s.error) {
       html += `<div class="bk-card"><p class="err">${esc(s.error)}</p></div>`;
     }
 
+    paint(html);
+    mountGoogle();
+  }
+
+  function paint(html) {
     // Conserva el foco y el cursor mientras se escribe
     const active = document.activeElement?.id;
     const caret = active && document.activeElement.selectionStart;
@@ -427,19 +567,34 @@
       el.focus();
       try { el.setSelectionRange(caret, caret); } catch (_) { /* no es texto */ }
     }
-    mountGoogle();
+  }
+
+  /** Vuelve a dibujar la vista que esté abierta. */
+  function rerender() {
+    if (view.qr) renderQr();
+    else if (view.pay) renderPay();
+    else if (!view.inMine && state.kind != null) render();
   }
 
   // ---------- Mis reservas ----------
 
-  // /bookings/my devuelve el estado ya traducido (BookingStatus.displayName)
+  // Por statusCode (status viene traducido): [texto, clase, sigue abierta]
   const STATUS = {
-    Pendiente: ['Esperando confirmación', 'PENDING', true], Confirmada: ['Confirmada', 'CONFIRMED', true],
-    Completada: ['Completada', 'COMPLETED'], Cancelada: ['Cancelada', 'CANCELLED'],
-    Expirada: ['Vencida', 'EXPIRED'], 'En revisión': ['En revisión', 'PENDING'],
+    PENDING: ['Esperando confirmación', 'PENDING', true], CONFIRMED: ['Confirmada', 'CONFIRMED', true],
+    COMPLETED: ['Completada', 'COMPLETED'], CANCELLED: ['Cancelada', 'CANCELLED'],
+    EXPIRED: ['Vencida', 'EXPIRED'], UNDER_REVIEW: ['En revisión', 'PENDING'],
   };
+  const codeOf = (b) => b.statusCode || b.status;
+  /** Servicio terminado sin pagar (ej. rebotó la tarjeta): no puede volver a reservar hasta pagarlo. */
+  const isDebt = (b) => b.paymentOverdue === true;
+  /** Eligió pagar ahora con tarjeta o QR y el pago no se completó. */
+  const owesNow = (b) => STATUS[codeOf(b)]?.[2] && b.paymentTiming !== 'AFTER' && b.paymentStatus !== 'PAID'
+    && b.balanceDue > 0 && !OFFLINE.includes(b.paymentMethod);
 
-  async function showMine(justBookedId) {
+  const view = { pay: null, qr: null, mine: [], inMine: false };
+
+  async function showMine(justBookedId, notice) {
+    view.pay = null; view.qr = null; view.inMine = true;
     if (!session) {
       app.innerHTML = `<div class="bk-card center"><h2 style="justify-content:center">Tus reservas</h2>
         <p class="muted">Entrá desde el link de reservas del profesional o negocio para ver tus reservas.</p>
@@ -453,14 +608,17 @@
       return fatal('No pudimos cargar tus reservas', e.message);
     }
     const now = Date.now();
-    const upcoming = list.filter((b) => STATUS[b.status]?.[2] && new Date(b.scheduledAt) > now)
+    view.mine = list;
+    const debts = list.filter(isDebt);
+    const upcoming = list.filter((b) => STATUS[codeOf(b)]?.[2] && new Date(b.scheduledAt) > now)
       .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
     const just = justBookedId ? `<div class="bk-card center"><div class="done-ic">✓</div>
       <h2 style="justify-content:center">¡Reserva enviada!</h2>
       <p class="muted">Te avisamos cuando la confirmen. El día anterior te mandamos un recordatorio por email.</p></div>` : '';
     const cards = upcoming.map((b) => {
       const d = new Date(b.scheduledAt);
-      const [label, cls] = STATUS[b.status] || [b.status, 'PENDING'];
+      const [label, cls] = STATUS[codeOf(b)] || [b.status, 'PENDING'];
+      const paid = b.paymentStatus === 'PAID' && !(b.balanceDue > 0);
       const place = [b.businessName, b.branchName].filter(Boolean).join(' · ');
       return `<div class="bk-card${b.id === justBookedId ? ' hl' : ''}">
         <div class="mine-top"><b>${esc(b.serviceName)}</b><span class="status ${cls}">${esc(label)}</span></div>
@@ -469,16 +627,116 @@
           <div><span>Cuándo</span><b>${esc(longDate(d))}, ${hhmm(d)}</b></div>
           ${place ? `<div><span>Dónde</span><b style="text-align:right">${esc(place)}</b></div>` : ''}
           <div><span>Total</span><b>${gs(b.totalPrice)}</b></div>
+          <div><span>Pago</span><b>${esc(payLabel(b, paid))}</b></div>
         </div>
+        ${owesNow(b) ? `<button class="btn" data-paynow="${b.id}">Pagar ${gs(b.balanceDue)}</button>` : ''}
         <button class="btn danger" data-cancel="${b.id}">Cancelar reserva</button>
         <p class="err" id="err-${b.id}" hidden></p></div>`;
     }).join('');
-    app.innerHTML = just + `<div class="bk-card"><div class="acct" style="margin:0"><span>Tus próximas reservas · <b>${esc(session.name || session.email)}</b></span>
+    const debtCards = debts.map((b) => `<div class="bk-card debt">
+        <div class="mine-top"><b>${esc(b.serviceName)}</b><span class="status CANCELLED">Sin pagar</span></div>
+        <p class="muted" style="margin:8px 0 0">Con ${esc(b.professionalName)}, ${esc(longDate(new Date(b.scheduledAt)))}.
+        Hasta pagarlo no podés hacer otra reserva.</p>
+        <button class="btn" data-paynow="${b.id}">Pagar ${gs(b.balanceDue)}</button>
+        <p class="muted" style="font-size:13px;margin:8px 0 0">¿Le pagaste en el local? Pedile que lo marque como cobrado en su app.</p></div>`).join('');
+    app.innerHTML = just + (notice ? `<div class="bk-card"><p class="err" style="margin:0">${esc(notice)}</p></div>` : '')
+      + debtCards + `<div class="bk-card"><div class="acct" style="margin:0"><span>Tus próximas reservas · <b>${esc(session.name || session.email)}</b></span>
         <button class="link" id="logout">Salir</button></div></div>`
       + (cards || '<div class="bk-card center"><p class="muted" style="margin:0">No tenés reservas próximas.</p></div>')
       + `<div class="bk-card center"><b>Seguí tu reserva desde la app</b>
       <p class="muted">Con oppi ves tus reservas, chateás con quien te atiende y te avisamos cuando la confirman.
       Entrá con la misma cuenta.</p><a class="btn ghost" href="/">Conocé oppi</a></div>`;
+  }
+
+  function payLabel(b, paid) {
+    const m = b.paymentMethod;
+    const name = isCard(m) ? (b.paymentTiming === 'AFTER' ? 'Tarjeta, se cobra al terminar' : 'Tarjeta')
+      : m === 'QR' ? 'QR' : m === 'CARD_POS' ? 'Tarjeta en el local' : m === 'TRANSFER' ? 'Transferencia' : m === 'CASH' ? 'Efectivo' : 'A elegir';
+    if (paid) return `${name} · pagado`;
+    if (OFFLINE.includes(m)) return `${name}, en el lugar`;
+    return owesNow(b) ? `${name} · falta pagar` : name;
+  }
+
+  // ---------- Pagar una reserva (pendiente o un servicio que quedó sin pagar) ----------
+
+  function openPay(id) {
+    const b = view.mine.find((x) => x.id === id);
+    if (!b) return;
+    const opts = payOptions(b.acceptedPaymentMethods, false).filter(isOnline);
+    view.pay = { booking: b, method: opts[0], error: null, busy: false };
+    loadCards();
+    renderPay();
+    scrollTo('app');
+  }
+
+  function renderPay() {
+    const v = view.pay;
+    const b = v.booking;
+    const opts = payOptions(b.acceptedPaymentMethods, false).filter(isOnline);
+    const ready = v.method === 'QR' || (v.method === 'CARD' && selectedCard());
+    paint(`<div class="bk-card"><h2>Pagar ${esc(b.serviceName)}</h2>
+      <p class="muted" style="margin:0">Con ${esc(b.professionalName)} · ${esc(longDate(new Date(b.scheduledAt)))}</p>
+      <div class="sum"><div><span>A pagar</span><b>${gs(b.balanceDue)}</b></div></div>
+      ${opts.length ? `<label>¿Cómo pagás?</label>${opts.map((m) => `<button class="opt${v.method === m ? ' on' : ''}" data-paymethod="${m}">
+        <span><b>${PAY[m]}</b><small>${PAY_SUB[m]}</small></span></button>${
+        m === 'CARD' && v.method === 'CARD' ? `<div class="cards">${cardPicker(b.acceptedPaymentMethods)}</div>` : ''}`).join('')}
+      ${v.error ? `<p class="err">${esc(v.error)}</p>` : ''}
+      <button class="btn" id="pay-go"${ready && !v.busy ? '' : ' disabled'}>${v.busy ? 'Pagando…' : `Pagar ${gs(b.balanceDue)}`}</button>`
+      <p class="muted" style="font-size:13px">También podés pagar en el local: pedile que lo marque como cobrado en su app.</p>`
+      : '<p class="muted">Quien te atiende no cobra con tarjeta ni QR. Pagale en el local y pedile que lo marque como cobrado en su app.</p>'}
+      <button class="link" id="pay-back">Volver a mis reservas</button></div>`);
+  }
+
+  async function payGo() {
+    const v = view.pay;
+    const card = v.method === 'CARD' ? selectedCard() : null;
+    v.busy = true; v.error = null; renderPay();
+    try {
+      const pay = await api(`/payments/bookings/${v.booking.id}/pay`, { method: 'POST', auth: true,
+        body: JSON.stringify({ method: card ? card.kind : 'QR', cardId: card?.id ?? null }) });
+      if (pay.status === 'PENDING' && pay.method === 'QR') return showQr(pay, v.booking);
+      return showMine(null, null).then(() => toast('¡Listo! Pagaste ' + gs(pay.amount) + '.'));
+    } catch (e) {
+      v.busy = false;
+      v.error = e.status === 402 ? 'La tarjeta fue rechazada. Probá con otra.' : e.message;
+      renderPay();
+    }
+  }
+
+  function showQr(payment, booking) {
+    view.pay = null;
+    view.qr = { payment, booking, error: null, busy: false };
+    renderQr();
+  }
+
+  function renderQr() {
+    const v = view.qr;
+    // Con Bancard acá va el QR que devuelve la pasarela (para escanear con la app del banco)
+    paint(`<div class="bk-card center"><h2 style="justify-content:center">Pagá con QR</h2>
+      <p class="muted">Escaneá el código con la app de tu banco y pagá ${gs(v.payment.amount)}.</p>
+      <div class="qr-box">${wallet.testMode ? '<span>Modo de prueba<br><small>Acá va a aparecer el QR de pago</small></span>' : '<span>QR</span>'}</div>
+      ${v.error ? `<p class="err">${esc(v.error)}</p>` : ''}
+      <button class="btn" id="qr-done"${v.busy ? ' disabled' : ''}>${v.busy ? 'Verificando…' : 'Ya pagué'}</button>
+      <button class="link" id="pay-back">Pagar después</button></div>`);
+  }
+
+  async function qrDone() {
+    const v = view.qr;
+    v.busy = true; v.error = null; renderQr();
+    try {
+      const pay = await api(`/payments/${v.payment.id}/confirm-qr`, { method: 'POST', auth: true });
+      if (pay.status === 'PAID') return showMine(v.booking.id).then(() => toast('¡Listo! Recibimos tu pago.'));
+      v.error = 'Todavía no vemos el pago. Esperá unos segundos y probá de nuevo.';
+    } catch (e) { v.error = e.message; }
+    v.busy = false; renderQr();
+  }
+
+  function toast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
   }
 
   async function cancel(id, btn) {
@@ -512,6 +770,19 @@
     if (!b) return;
     if (b.id === 'logout') { logout(); q.get('mis') ? showMine() : render(); return; }
     if (b.dataset.cancel) { cancel(Number(b.dataset.cancel), b); return; }
+    if (b.dataset.paynow) { openPay(Number(b.dataset.paynow)); return; }
+    if (b.dataset.paymethod) { view.pay.method = b.dataset.paymethod; view.pay.error = null; renderPay(); return; }
+    if (b.id === 'pay-go') { payGo(); return; }
+    if (b.id === 'qr-done') { qrDone(); return; }
+    if (b.id === 'pay-back') { showMine(); return; }
+    // Tarjetas (en la reserva y en "Pagar")
+    if (b.dataset.card) { wallet.cardId = Number(b.dataset.card); wallet.form = null; rerender(); return; }
+    if (b.id === 'add-card') {
+      wallet.form = { number: '', exp: '', cvc: '', name: session?.name || '', kind: 'CARD_CREDIT', error: null };
+      rerender(); requestAnimationFrame(() => document.getElementById('c-number')?.focus()); return;
+    }
+    if (b.dataset.kind) { wallet.form.kind = b.dataset.kind; rerender(); return; }
+    if (b.id === 'save-card') { saveCard(); return; }
     if (state.kind == null) return;
     if (b.dataset.service) pickService(Number(b.dataset.service));
     else if (b.dataset.offer) pickOffer(Number(b.dataset.offer));
@@ -519,6 +790,7 @@
     else if (b.dataset.time) pickTime(b.dataset.time);
     else if (b.dataset.where) { state.where = b.dataset.where; render(); }
     else if (b.dataset.pay) { state.pay = b.dataset.pay; render(); }
+    else if (b.dataset.timing) { state.timing = b.dataset.timing; render(); }
     else if (b.dataset.mode) { Object.assign(state.auth, { mode: b.dataset.mode, error: null }); render(); }
     else if (b.id === 'auth') authSubmit();
     else if (b.id === 'send') send();
@@ -527,6 +799,16 @@
   app.addEventListener('input', (e) => {
     const form = { 'f-address': 'address', 'f-notes': 'notes' }[e.target.id];
     const auth = { 'a-name': 'name', 'a-email': 'email', 'a-phone': 'phone', 'a-password': 'password', 'a-code': 'code' }[e.target.id];
+    const cardField = { 'c-number': 'number', 'c-exp': 'exp', 'c-cvc': 'cvc', 'c-name': 'name' }[e.target.id];
+    if (cardField && wallet.form) {
+      let val = e.target.value;
+      if (cardField === 'number') val = val.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
+      if (cardField === 'exp') val = val.replace(/\D/g, '').slice(0, 4).replace(/^(\d{2})(\d)/, '$1/$2');
+      if (cardField === 'cvc') val = val.replace(/\D/g, '').slice(0, 4);
+      if (val !== e.target.value) e.target.value = val;
+      wallet.form[cardField] = val;
+      return;
+    }
     if (form) state.form[form] = e.target.value;
     else if (auth) state.auth[auth] = e.target.value;
     else return;

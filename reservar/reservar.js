@@ -223,19 +223,40 @@
     })).filter((s) => s.offers.length);
   }
 
+  /** "Sin preferencia": cualquiera del equipo que haga el servicio. */
+  const ANY = { any: true, name: 'Sin preferencia' };
+  /** Quién atiende de verdad: con "sin preferencia", el que se sorteó para el horario. */
+  const realOffer = () => (state.offer?.any ? state.assigned : state.offer);
+  const offerKey = () => (state.offer?.any ? `any:${state.service?.id}` : state.offer?.serviceId);
+
+  async function freeSlots(offer, service, date) {
+    const r = await api(`/professionals/${offer.professionalId}/available-slots?date=${date}`
+      + `&duration=${service.durationMinutes || 60}&serviceId=${offer.serviceId}`);
+    const booked = new Set(r.bookedSlots || []);
+    const min = new Date(Date.now() + MIN_LEAD_MIN * 60000);
+    return (r.availableSlots || []).filter((t) => !booked.has(t))
+      .filter((t) => new Date(`${date}T${t}:00`) >= min);
+  }
+
   async function loadSlots() {
     const { offer, service, date } = state;
     if (!offer || !date) return;
-    state.loadingSlots = true; state.slots = null; render();
-    const key = `${offer.serviceId}|${date}`;
+    state.loadingSlots = true; state.slots = null; state.slotOffers = null; render();
+    const key = `${offerKey()}|${date}`;
     try {
-      const r = await api(`/professionals/${offer.professionalId}/available-slots?date=${date}`
-        + `&duration=${service.durationMinutes || 60}&serviceId=${offer.serviceId}`);
-      if (`${state.offer?.serviceId}|${state.date}` !== key) return; // cambió mientras cargaba
-      const booked = new Set(r.bookedSlots || []);
-      const min = new Date(Date.now() + MIN_LEAD_MIN * 60000);
-      state.slots = (r.availableSlots || []).filter((t) => !booked.has(t))
-        .filter((t) => new Date(`${date}T${t}:00`) >= min);
+      if (offer.any) {
+        // Horarios de todo el equipo; por cada horario, quiénes están libres
+        const lists = await Promise.all(service.offers.map((o) => freeSlots(o, service, date).catch(() => [])));
+        if (`${offerKey()}|${state.date}` !== key) return; // cambió mientras cargaba
+        const byTime = {};
+        lists.forEach((times, i) => times.forEach((t) => (byTime[t] = byTime[t] || []).push(service.offers[i])));
+        state.slotOffers = byTime;
+        state.slots = Object.keys(byTime).sort();
+      } else {
+        const slots = await freeSlots(offer, service, date);
+        if (`${offerKey()}|${state.date}` !== key) return; // cambió mientras cargaba
+        state.slots = slots;
+      }
     } catch (e) {
       state.slots = [];
       state.error = e.message;
@@ -244,7 +265,9 @@
     render();
   }
 
-  const bookingPays = () => payOptions(state.offer?.payments, state.timing === 'AFTER');
+  const bookingPays = () => payOptions(payments(), state.timing === 'AFTER');
+  /** En un negocio todos cobran con los medios del negocio; si no, los de quien atiende. */
+  const payments = () => (state.offer?.any ? state.service.offers[0].payments : state.offer?.payments);
   const currentPay = () => { const o = bookingPays(); return o.includes(state.pay) ? state.pay : o[0]; };
   const isOnline = (k) => k === 'CARD' || k === 'QR';
 
@@ -258,13 +281,22 @@
   }
 
   function pickOffer(i) {
-    state.offer = state.service.offers[i];
+    state.offer = i === 'any' ? ANY : state.service.offers[Number(i)];
+    state.assigned = null;
     state.time = null; state.error = null; state.pay = null;
     render(); loadSlots(); scrollTo('step-day');
   }
 
   function pickDay(date) { state.date = date; state.time = null; state.error = null; render(); loadSlots(); }
-  function pickTime(t) { state.time = t; state.error = null; render(); scrollTo('step-you'); }
+  function pickTime(t) {
+    state.time = t; state.error = null;
+    if (state.offer?.any) {
+      // Al azar entre los que están libres a esa hora
+      const free = state.slotOffers?.[t] || [];
+      state.assigned = free[Math.floor(Math.random() * free.length)] || null;
+    }
+    render(); scrollTo('step-you');
+  }
 
   function scrollTo(id) {
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
@@ -272,7 +304,7 @@
 
   function canSend() {
     const k = currentPay();
-    return session && state.offer && state.time && !state.sending && k
+    return session && realOffer() && state.time && !state.sending && k
       && (k !== 'CARD' || selectedCard())
       && (state.where !== 'A_DOMICILIO' || state.form.address.trim().length >= 5);
   }
@@ -290,8 +322,8 @@
       b = await api('/bookings', {
         method: 'POST', auth: true,
         body: JSON.stringify({
-          professionalId: state.offer.professionalId,
-          serviceId: state.offer.serviceId,
+          professionalId: realOffer().professionalId,
+          serviceId: realOffer().serviceId,
           scheduledAt: `${state.date}T${state.time}:00`,
           notes: state.form.notes || null,
           channel: 'LINK',
@@ -307,7 +339,7 @@
       state.sending = false;
       state.error = e.status === 401 ? 'Tu sesión venció. Volvé a entrar.' : e.message;
       state.debt = e.status === 402;
-      if (e.status === 409) { state.time = null; loadSlots(); }
+      if (e.status === 409) { state.time = null; state.assigned = null; loadSlots(); }
       render();
       return;
     }
@@ -474,7 +506,9 @@
 
     const multi = s.service && s.service.offers.length > 1;
     if (multi) {
-      html += `<div class="bk-card" id="step-who"><h2><span class="n">2</span>¿Con quién?</h2>${s.service.offers.map((o, i) =>
+      html += `<div class="bk-card" id="step-who"><h2><span class="n">2</span>¿Con quién?</h2>
+        <button class="opt${s.offer?.any ? ' on' : ''}" data-offer="any"><span class="who"><div class="bk-avatar any">✦</div>
+        <span><b>Sin preferencia</b><small>Te asignamos a alguien libre en el horario que elijas</small></span></span></button>${s.service.offers.map((o, i) =>
         `<button class="opt${s.offer === o ? ' on' : ''}" data-offer="${i}"><span class="who">${avatar(o.image, o.name)}
         <span><b>${esc(o.name)}</b><small>${esc(o.branchName || '')}</small></span></span></button>`).join('')}</div>`;
     }
@@ -509,7 +543,7 @@
         ? `<label for="f-address">Dirección</label><input id="f-address" autocomplete="street-address"
            placeholder="Calle, número y barrio" value="${esc(f.address)}">` : '';
       if (session) loadCards();
-      const all = payOptions(s.offer.payments, false);
+      const all = payOptions(payments(), false);
       const hasOnline = all.some(isOnline);
       const k = currentPay();
       const timing = hasOnline ? `<label>¿Cuándo pagás?</label><div class="seg">
@@ -518,7 +552,7 @@
       const pays = bookingPays();
       const pay = `<label>¿Cómo pagás?</label>${pays.map((m) => `<button class="opt${k === m ? ' on' : ''}" data-pay="${m}">
           <span><b>${PAY[m]}</b><small>${PAY_SUB[m]}</small></span></button>${
-          m === 'CARD' && k === 'CARD' ? `<div class="cards">${cardPicker(s.offer.payments)}</div>` : ''}`).join('')}
+          m === 'CARD' && k === 'CARD' ? `<div class="cards">${cardPicker(payments())}</div>` : ''}`).join('')}
         <p class="muted" style="font-size:13px;margin:6px 0 0">${
           k === 'CARD' && s.timing === 'AFTER' ? 'No se cobra nada ahora. Al terminar el servicio se cobra solo de esta tarjeta, con lo que se haya sumado.'
           : isOnline(k) ? 'Se cobra al reservar. Si cancelás a tiempo, te lo devolvemos.'
@@ -526,8 +560,9 @@
       const payText = !k ? '' : k === 'CARD'
         ? `${selectedCard() ? `${BRAND[selectedCard().brand] || 'Tarjeta'} •••• ${selectedCard().last4}` : 'Tarjeta'}${s.timing === 'AFTER' ? ', al terminar' : ', ahora'}`
         : k === 'QR' ? 'QR, ahora' : `${PAY[k]}, en el lugar`;
+      const who = realOffer();
       const place = s.kind === 'BUSINESS'
-        ? [s.offer.branchName, s.offer.branchAddress].filter(Boolean).join(' · ')
+        ? [who?.branchName, who?.branchAddress].filter(Boolean).join(' · ')
         : s.where === 'A_DOMICILIO' ? 'A domicilio' : (s.proAddress || 'En su espacio');
       const d = new Date(`${s.date}T${s.time}:00`);
       const n = multi ? 4 : 3;
@@ -538,7 +573,7 @@
         <textarea id="f-notes" maxlength="500">${esc(f.notes)}</textarea>` : ''}
         <div class="sum">
           <div><span>Servicio</span><b>${esc(s.service.name)}</b></div>
-          <div><span>Con</span><b>${esc(s.offer.name)}</b></div>
+          <div><span>Con</span><b>${esc(who?.name || s.offer.name)}${s.offer.any ? ' <small class="muted">· sin preferencia</small>' : ''}</b></div>
           <div><span>Cuándo</span><b>${esc(longDate(d))}, ${s.time}</b></div>
           ${place ? `<div><span>Dónde</span><b style="text-align:right">${esc(place)}</b></div>` : ''}
           ${session && payText ? `<div><span>Pago</span><b>${esc(payText)}</b></div>` : ''}
@@ -593,6 +628,16 @@
 
   const view = { pay: null, qr: null, mine: [], inMine: false };
 
+  /** Link para guardarse la reserva en WhatsApp (se elige a quién: "Yo" o cualquier chat). */
+  function waLink(b) {
+    const d = new Date(b.scheduledAt);
+    const place = [b.businessName, b.branchName].filter(Boolean).join(' · ');
+    const from = ['n', 'p', 'nid', 'pid'].filter((k) => q.get(k)).map((k) => `${k}=${encodeURIComponent(q.get(k))}&`).join('');
+    const text = `Mi reserva en oppi: ${b.serviceName} con ${b.professionalName}, ${longDate(d)} a las ${hhmm(d)}`
+      + `${place ? ` en ${place}` : ''}. Para verla o cancelarla: ${location.origin}/reservar/?${apiParam}${from}mis=1`;
+    return 'https://wa.me/?text=' + encodeURIComponent(text);
+  }
+
   async function showMine(justBookedId, notice) {
     view.pay = null; view.qr = null; view.inMine = true;
     if (!session) {
@@ -612,9 +657,12 @@
     const debts = list.filter(isDebt);
     const upcoming = list.filter((b) => STATUS[codeOf(b)]?.[2] && new Date(b.scheduledAt) > now)
       .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
+    const justB = justBookedId ? list.find((b) => b.id === justBookedId) : null;
     const just = justBookedId ? `<div class="bk-card center"><div class="done-ic">✓</div>
       <h2 style="justify-content:center">¡Reserva enviada!</h2>
-      <p class="muted">Te avisamos cuando la confirmen. El día anterior te mandamos un recordatorio por email.</p></div>` : '';
+      <p class="muted">Te mandamos los datos a <b>${esc(session.email)}</b> y te avisamos por email cuando la confirmen.
+      El día anterior te llega un recordatorio.</p>
+      ${justB ? `<a class="btn ghost wa" href="${esc(waLink(justB))}" target="_blank" rel="noopener">Enviármela por WhatsApp</a>` : ''}</div>` : '';
     const cards = upcoming.map((b) => {
       const d = new Date(b.scheduledAt);
       const [label, cls] = STATUS[codeOf(b)] || [b.status, 'PENDING'];
@@ -785,7 +833,7 @@
     if (b.id === 'save-card') { saveCard(); return; }
     if (state.kind == null) return;
     if (b.dataset.service) pickService(Number(b.dataset.service));
-    else if (b.dataset.offer) pickOffer(Number(b.dataset.offer));
+    else if (b.dataset.offer) pickOffer(b.dataset.offer);
     else if (b.dataset.day) pickDay(b.dataset.day);
     else if (b.dataset.time) pickTime(b.dataset.time);
     else if (b.dataset.where) { state.where = b.dataset.where; render(); }

@@ -7,6 +7,7 @@
     ? 'https://solve-backend-staging-staging.up.railway.app/api'
     : 'https://solve-backend-production-4b92.up.railway.app/api';
   const app = document.getElementById('app');
+  const apiParam = q.get('api') === 'staging' ? 'api=staging&' : '';
   const MIN_LEAD_MIN = 30;
   const DAYS = 21;
 
@@ -167,7 +168,7 @@
         }),
       });
       remember(r.token);
-      history.replaceState(null, '', `/reservar/?t=${encodeURIComponent(r.token)}`);
+      history.replaceState(null, '', `/reservar/?${apiParam}t=${encodeURIComponent(r.token)}`);
       showBooking(r, true);
     } catch (e) {
       state.sending = false;
@@ -312,7 +313,10 @@
     const d = new Date(b.scheduledAt);
     const [label, text] = STATUS[b.status] || [b.status, ''];
     const place = [b.businessName, b.branchName].filter(Boolean).join(' · ');
-    const link = `${location.origin}/reservar/?t=${encodeURIComponent(b.token)}`;
+    const link = `${location.origin}/reservar/?${apiParam}t=${encodeURIComponent(b.token)}`;
+    const when = `${longDate(d)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const waText = `Mi turno de ${b.serviceName} con ${first(b.professionalName)}`
+      + `${b.businessName ? ' en ' + b.businessName : ''}: ${when}.\nVer o cancelar la reserva: ${link}`;
     app.innerHTML = `<div class="bk-card center">
         ${justCreated ? '<div class="done-ic">✓</div><h2 style="justify-content:center">¡Reserva enviada!</h2>' : ''}
         <span class="status ${esc(b.status)}">${esc(label)}</span>
@@ -320,7 +324,7 @@
       <div class="bk-card"><div class="sum" style="border:0;margin:0;padding:0">
         <div><span>Servicio</span><b>${esc(b.serviceName)}</b></div>
         <div><span>Con</span><b>${esc(b.professionalName)}</b></div>
-        <div><span>Cuándo</span><b>${esc(longDate(d))}, ${pad(d.getHours())}:${pad(d.getMinutes())}</b></div>
+        <div><span>Cuándo</span><b>${esc(when)}</b></div>
         ${place ? `<div><span>Dónde</span><b style="text-align:right">${esc(place)}</b></div>` : ''}
         ${b.address && !b.atHome ? `<div><span>Dirección</span><b style="text-align:right">${esc(b.address)}</b></div>` : ''}
         ${b.atHome ? '<div><span>Dónde</span><b>A domicilio</b></div>' : ''}
@@ -328,6 +332,7 @@
         <div><span>Total</span><b>${gs(b.price)} · se paga en el lugar</b></div>
       </div>
       <p class="bk-note">Guardá este link para ver tu reserva o cancelarla:<br><a href="${esc(link)}">${esc(link)}</a></p>
+      <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">Mandármelo por WhatsApp</a>
       <button class="btn ghost" id="copy">Copiar link</button>
       ${b.cancellable ? '<button class="btn danger" id="cancel">Cancelar reserva</button>' : ''}
       <p class="err" id="err" hidden></p></div>

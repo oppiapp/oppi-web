@@ -52,3 +52,4 @@ textarea{min-height:70px;resize:vertical}
 .center{text-align:center}
 .app{display:flex;gap:10px;margin-top:10px}.app a{flex:1}
 .bk-foot{text-align:center;color:var(--text-3);font-size:12px;padding:8px 16px 28px}.bk-foot a{color:var(--text-2)}
+.btn.wa{background:#1FA855}

@@ -327,6 +327,7 @@
           scheduledAt: `${state.date}T${state.time}:00`,
           notes: state.form.notes || null,
           channel: 'LINK',
+          source: 'WEB',
           serviceLocation: state.kind === 'PRO' ? state.where : null,
           clientAddress: state.where === 'A_DOMICILIO' ? state.form.address : null,
           paymentMethod: method,
@@ -360,11 +361,15 @@
 
   // ---------- Cuenta ----------
 
+  /** El login también se usa desde "Mis reservas" (link del email). */
+  const authRender = () => (view.inMine ? showMine() : render());
+
   async function authSubmit() {
     const a = state.auth;
-    a.busy = true; a.error = null; render();
+    a.busy = true; a.error = null; authRender();
     try {
       if (a.mode === 'LOGIN') {
+        if (!a.email.trim() || !a.password) throw new Error('Escribí tu email y tu contraseña.');
         saveSession(await api('/auth/login', { method: 'POST',
           body: JSON.stringify({ email: a.email.trim(), password: a.password }) })
           .catch((e) => { if (e.status === 401 || e.status === 403) e.message = 'Email o contraseña incorrectos.'; throw e; }));
@@ -373,7 +378,7 @@
         const pw = passwordProblem(a.password);
         if (pw) throw new Error(pw);
         const r = await api('/auth/email/start', { method: 'POST', body: JSON.stringify({ email: a.email.trim() }) });
-        if (!r.exempt) { a.mode = 'CODE'; a.busy = false; render(); return; }
+        if (!r.exempt) { a.mode = 'CODE'; a.busy = false; authRender(); return; }
         await register();
       } else if (a.mode === 'CODE') {
         const r = await api('/auth/email/confirm', { method: 'POST',
@@ -391,7 +396,7 @@
       a.error = e.message;
     }
     a.busy = false;
-    render();
+    authRender();
   }
 
   async function register() {
@@ -411,7 +416,7 @@
 
   async function onGoogle(resp) {
     const a = state.auth;
-    a.busy = true; a.error = null; render();
+    a.busy = true; a.error = null; authRender();
     try {
       const r = await api('/auth/google', { method: 'POST', body: JSON.stringify({ idToken: resp.credential, role: 'CLIENT' }) });
       if (r.isNew) {
@@ -424,7 +429,7 @@
       a.error = e.message;
     }
     a.busy = false;
-    render();
+    authRender();
   }
 
   let googleReady = false;
@@ -470,8 +475,8 @@
         ${err}<button class="btn" id="auth"${busy}>${a.busy ? 'Creando tu cuenta…' : 'Crear cuenta'}</button>`;
     }
     const signup = a.mode === 'SIGNUP';
-    return `<p class="muted" style="margin-top:0">Para reservar necesitás una cuenta de oppi. Es gratis y la usás
-        también en la app para ver tus reservas, chatear y recibir avisos.</p>
+    return `${n == null ? '' : `<p class="muted" style="margin-top:0">Para reservar necesitás una cuenta de oppi. Es gratis y la usás
+        también en la app para ver tus reservas, chatear y recibir avisos.</p>`}
       <div class="tabs"><button class="tab${signup ? ' on' : ''}" data-mode="SIGNUP">Crear cuenta</button>
         <button class="tab${signup ? '' : ' on'}" data-mode="LOGIN">Ya tengo cuenta</button></div>
       <div id="g-btn" class="g-btn"></div>
@@ -641,9 +646,12 @@
   async function showMine(justBookedId, notice) {
     view.pay = null; view.qr = null; view.inMine = true;
     if (!session) {
-      app.innerHTML = `<div class="bk-card center"><h2 style="justify-content:center">Tus reservas</h2>
-        <p class="muted">Entrá desde el link de reservas del profesional o negocio para ver tus reservas.</p>
-        <a class="btn ghost" href="/">Ir a oppiapp.com</a></div>`;
+      // Llegó por el link del email: entra acá mismo con la cuenta con la que reservó
+      if (!state.auth.mineShown) { state.auth.mineShown = true; if (state.auth.mode === 'SIGNUP') state.auth.mode = 'LOGIN'; }
+      app.innerHTML = `<div class="bk-card"><h2>Tus reservas</h2>
+        <p class="muted" style="margin-top:0">Entrá con la cuenta con la que reservaste para ver el estado de tus
+        reservas o cancelarlas.</p>${accountCard(null)}</div>`;
+      mountGoogle();
       return;
     }
     app.innerHTML = '<div class="bk-card bk-loading">Cargando tus reservas…</div>';
@@ -831,6 +839,11 @@
     }
     if (b.dataset.kind) { wallet.form.kind = b.dataset.kind; rerender(); return; }
     if (b.id === 'save-card') { saveCard(); return; }
+    if (view.inMine && !session) {
+      if (b.dataset.mode) { Object.assign(state.auth, { mode: b.dataset.mode, error: null }); showMine(); }
+      else if (b.id === 'auth') authSubmit();
+      return;
+    }
     if (state.kind == null) return;
     if (b.dataset.service) pickService(Number(b.dataset.service));
     else if (b.dataset.offer) pickOffer(b.dataset.offer);

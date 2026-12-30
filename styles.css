@@ -248,6 +248,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .clients { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: center; }
 .clients__visual { background: #fff; border-radius: 32px; aspect-ratio: 1; display: grid; place-items: center; box-shadow: var(--shadow-card); }
 .clients__visual img { width: 64%; }
+.clients__visual canvas { width: 68%; aspect-ratio: 1; cursor: default; }
 .clients .checks { margin-top: 18px; }
 
 /* ---------- Precio ---------- */
